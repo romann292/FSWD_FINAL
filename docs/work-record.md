@@ -13,7 +13,7 @@ Complete the owner, commit and pull request columns from your own repository.
 ## Assistance from AI
 
 Claude (Anthropic) wrote most of the changed code, the tests and the report
-draft. See engineering-record.md for what was checked and how.
+draft (since removed; the student writes the submitted report). See engineering-record.md for what was checked and how.
 
 ## Self-review
 
