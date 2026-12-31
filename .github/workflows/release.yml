@@ -23,6 +23,8 @@ jobs:
       - run: node --test --test-reporter=junit --test-reporter-destination=results/browser.xml tests/e2e/*.test.cjs
       - run: npm audit --omit=dev --json > results/audit.json || true
       - run: npm audit --omit=dev --audit-level=high
+      # The packaged Prometheus service would hold port 9090.
+      - run: sudo systemctl stop prometheus nginx redis-server postgresql || true
       - run: node scripts/setup.cjs && docker build -t umbra:local .
       - run: RELEASE=$GITHUB_SHA docker compose up --no-build -d --wait
       - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
