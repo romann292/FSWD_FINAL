@@ -33,6 +33,8 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/results:/results"
           aquasec/trivy:0.65.0 image --severity CRITICAL --ignore-unfixed --exit-code 1
           --format json --output /results/container.json umbra:local
+      - if: failure()
+        run: jq -r '.Results[]? | .Target as $t | .Vulnerabilities[]? | "FOUND \($t) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) fixed in \(.FixedVersion) \(.PkgPath // "")"' results/container.json || true
       # The image that passed every check above is the image that is pushed.
       - id: push
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
