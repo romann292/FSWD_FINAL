@@ -25,7 +25,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       # The packaged Prometheus service would hold port 9090.
       - run: sudo systemctl stop prometheus nginx redis-server postgresql || true
-      - run: node scripts/setup.cjs && docker build -t umbra:local .
+      - run: node scripts/setup.cjs && docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t umbra:local .
       - run: RELEASE=$GITHUB_SHA docker compose up --no-build -d --wait
       - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
       - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/load.cjs results/load.json
