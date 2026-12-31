@@ -1,0 +1,108 @@
+{
+  "healthy": {
+    "seed": 301,
+    "clients": 20,
+    "operations": 1000,
+    "attempts": 1000,
+    "seconds": 1.507,
+    "throughput": 663.6,
+    "hardware": {
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "cores": 2,
+      "memoryGiB": 7.8
+    },
+    "live": {
+      "count": 663,
+      "ok": 663,
+      "p50ms": 23.67,
+      "p95ms": 51.36
+    },
+    "history": {
+      "count": 122,
+      "ok": 122,
+      "p50ms": 20.41,
+      "p95ms": 50.38
+    },
+    "decision": {
+      "count": 196,
+      "ok": 196,
+      "p50ms": 45.61,
+      "p95ms": 99.13
+    },
+    "deliberateConflicts": 19,
+    "unexpectedFailures": 0,
+    "failureRate": 0,
+    "timeouts": 0,
+    "nodes": {
+      "west": 500,
+      "east": 500
+    },
+    "reconciliation": {
+      "issued": 196,
+      "acknowledged": 196,
+      "journalled": 196,
+      "duplicates": 0,
+      "acknowledgedButMissing": [],
+      "committedButUnacknowledged": []
+    }
+  },
+  "interrupted": {
+    "seed": 301,
+    "clients": 20,
+    "operations": 1000,
+    "attempts": 1001,
+    "seconds": 1.616,
+    "throughput": 618.8,
+    "hardware": {
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "cores": 2,
+      "memoryGiB": 7.8
+    },
+    "live": {
+      "count": 663,
+      "ok": 663,
+      "p50ms": 26.89,
+      "p95ms": 46.45
+    },
+    "history": {
+      "count": 122,
+      "ok": 122,
+      "p50ms": 25.53,
+      "p95ms": 39.72
+    },
+    "decision": {
+      "count": 197,
+      "ok": 196,
+      "p50ms": 52.83,
+      "p95ms": 77.59
+    },
+    "deliberateConflicts": 19,
+    "unexpectedFailures": 1,
+    "failureRate": 0.001,
+    "timeouts": 0,
+    "nodes": {
+      "east": 852,
+      "west": 148,
+      "edge": 1
+    },
+    "reconciliation": {
+      "issued": 196,
+      "acknowledged": 196,
+      "journalled": 196,
+      "duplicates": 0,
+      "acknowledgedButMissing": [],
+      "committedButUnacknowledged": []
+    }
+  },
+  "incident": {
+    "westServesAgain": true,
+    "redundancyLostMs": 1464,
+    "untilTrafficReturnedMs": 5873,
+    "lostAt": "2026-12-31T08:22:44.260Z",
+    "restoredAt": "2026-12-31T08:22:45.724Z"
+  },
+  "database": {
+    "journalRows": 392,
+    "gaps": 0
+  }
+}

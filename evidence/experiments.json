@@ -1,0 +1,431 @@
+{
+  "recommended": {
+    "sites": [
+      "Bannu",
+      "Chitral",
+      "Dadu",
+      "Jhelum",
+      "Kaghan"
+    ],
+    "cost": 14,
+    "score": 0.36879437905459267,
+    "examined": 996
+  },
+  "independent": {
+    "ids": [
+      "Bannu",
+      "Chitral",
+      "Dadu",
+      "Jhelum",
+      "Kaghan"
+    ],
+    "cost": 14,
+    "score": 0.3687943790545926,
+    "examined": 996
+  },
+  "bestForecastFirst": {
+    "sites": [
+      "Astore",
+      "Chitral",
+      "Eagle",
+      "Kaghan"
+    ],
+    "cost": 14,
+    "score": 0.2806280999206166
+  },
+  "above70": {
+    "sites": [
+      "Astore",
+      "Chitral",
+      "Eagle",
+      "Kaghan"
+    ],
+    "cost": 14,
+    "score": 0.2806280999206166
+  },
+  "extraCredit": {
+    "sites": [
+      "Bannu",
+      "Chitral",
+      "Dadu",
+      "Jhelum",
+      "Kaghan"
+    ],
+    "cost": 14,
+    "score": 0.36879437905459267
+  },
+  "constantForecast": {
+    "sites": [
+      "Bannu",
+      "Dadu",
+      "Gul",
+      "Indus",
+      "Jhelum"
+    ],
+    "cost": 13,
+    "score": 0.3062436941090215,
+    "underTrainedModel": 0.348722390189305
+  },
+  "removals": [
+    {
+      "removed": "Bannu",
+      "sites": [
+        "Chitral",
+        "Dadu",
+        "Gul",
+        "Jhelum",
+        "Kaghan"
+      ],
+      "cost": 13,
+      "score": 0.3656426730360062,
+      "largest": {
+        "left": "H6",
+        "right": "H7",
+        "from": 0,
+        "to": 0.005576117654535716,
+        "change": 0.005576117654535716,
+        "gained": [
+          "Gul"
+        ],
+        "lost": []
+      }
+    },
+    {
+      "removed": "Chitral",
+      "sites": [
+        "Bannu",
+        "Dadu",
+        "Eagle",
+        "Gul",
+        "Jhelum"
+      ],
+      "cost": 14,
+      "score": 0.36593006147779356,
+      "largest": {
+        "left": "H6",
+        "right": "H7",
+        "from": 0,
+        "to": 0.005576117654535716,
+        "change": 0.005576117654535716,
+        "gained": [
+          "Gul"
+        ],
+        "lost": []
+      }
+    },
+    {
+      "removed": "Dadu",
+      "sites": [
+        "Bannu",
+        "Gul",
+        "Indus",
+        "Jhelum",
+        "Kaghan"
+      ],
+      "cost": 14,
+      "score": 0.338698600147307,
+      "largest": {
+        "left": "H4",
+        "right": "H5",
+        "from": 0.024388869340364105,
+        "to": 0,
+        "change": -0.024388869340364105,
+        "gained": [],
+        "lost": [
+          "Dadu"
+        ]
+      }
+    },
+    {
+      "removed": "Jhelum",
+      "sites": [
+        "Bannu",
+        "Dadu",
+        "Gul",
+        "Indus",
+        "Kaghan"
+      ],
+      "cost": 14,
+      "score": 0.3579819096989257,
+      "largest": {
+        "left": "H6",
+        "right": "H7",
+        "from": 0,
+        "to": 0.005576117654535716,
+        "change": 0.005576117654535716,
+        "gained": [
+          "Gul"
+        ],
+        "lost": []
+      }
+    },
+    {
+      "removed": "Kaghan",
+      "sites": [
+        "Bannu",
+        "Dadu",
+        "Eagle",
+        "Gul",
+        "Jhelum"
+      ],
+      "cost": 14,
+      "score": 0.36593006147779356,
+      "largest": {
+        "left": "H6",
+        "right": "H7",
+        "from": 0,
+        "to": 0.005576117654535716,
+        "change": 0.005576117654535716,
+        "gained": [
+          "Gul"
+        ],
+        "lost": []
+      }
+    }
+  ],
+  "forecasts": {
+    "Astore": 0.9287011779081068,
+    "Bannu": 0.8838828512304232,
+    "Chitral": 0.8850507767921482,
+    "Dadu": 0.7918464071546786,
+    "Eagle": 0.9317049982665688,
+    "Fateh": 0.7915079232818377,
+    "Gul": 0.7241711239656773,
+    "Haro": 0.537438618422621,
+    "Indus": 0.3268746196881723,
+    "Jhelum": 0.4283164592136078,
+    "Kaghan": 0.8874630942180866,
+    "Loralai": 0.7184491111906558
+  },
+  "meridian": {
+    "rehearsal": [
+      {
+        "version": 1,
+        "action": "plan",
+        "verdict": "Inconclusive",
+        "p": {
+          "H4": 0.22,
+          "H3": 0.18,
+          "H2": 0.16,
+          "H5": 0.14,
+          "H1": 0.12,
+          "H6": 0.11,
+          "H7": 0.07
+        }
+      },
+      {
+        "version": 2,
+        "action": "lock",
+        "verdict": "Inconclusive",
+        "p": {
+          "H4": 0.22,
+          "H3": 0.18,
+          "H2": 0.16,
+          "H5": 0.14,
+          "H1": 0.12,
+          "H6": 0.11,
+          "H7": 0.07
+        }
+      },
+      {
+        "version": 3,
+        "action": "report Bannu MISS",
+        "verdict": "Inconclusive",
+        "p": {
+          "H4": 0.26089060987415297,
+          "H3": 0.21345595353339789,
+          "H5": 0.1660212971926428,
+          "H1": 0.14230396902226525,
+          "H6": 0.13044530493707648,
+          "H7": 0.0830106485963214,
+          "H2": 0.0038722168441432726
+        }
+      },
+      {
+        "version": 4,
+        "action": "report Dadu HIT",
+        "verdict": "Inconclusive",
+        "p": {
+          "H4": 0.6014275164352904,
+          "H1": 0.3272322684763374,
+          "H3": 0.05264705639087665,
+          "H5": 0.00783029826304629,
+          "H6": 0.006152377206679229,
+          "H7": 0.003915149131523145,
+          "H2": 0.0007953340962470198
+        }
+      },
+      {
+        "version": 5,
+        "action": "report Gul CLOUD",
+        "verdict": "Inconclusive",
+        "p": {
+          "H4": 0.6014275164352904,
+          "H1": 0.3272322684763374,
+          "H3": 0.05264705639087665,
+          "H5": 0.00783029826304629,
+          "H6": 0.006152377206679229,
+          "H7": 0.003915149131523145,
+          "H2": 0.0007953340962470198
+        }
+      },
+      {
+        "version": 6,
+        "action": "report Jhelum HIT",
+        "verdict": "H4",
+        "p": {
+          "H4": 0.9627857621388854,
+          "H5": 0.010751018518280826,
+          "H1": 0.010717466739950488,
+          "H6": 0.007727909909394857,
+          "H7": 0.006267504790640012,
+          "H3": 0.0017242892287265958,
+          "H2": 0.000026048674121795548
+        }
+      },
+      {
+        "version": 7,
+        "action": "report Kaghan MISS",
+        "verdict": "H4",
+        "p": {
+          "H4": 0.9761688357786957,
+          "H5": 0.010900461601250267,
+          "H1": 0.010866443440950233,
+          "H3": 0.0017482574786029904,
+          "H6": 0.00015990470773184111,
+          "H7": 0.00012968623256552479,
+          "H2": 0.00002641076020335216
+        }
+      },
+      {
+        "version": 8,
+        "action": "report Gul HIT",
+        "verdict": "H4",
+        "p": {
+          "H4": 0.9982154691919074,
+          "H5": 0.0015265934230644137,
+          "H1": 0.00022677266347928687,
+          "H3": 0.00002619800962608996,
+          "H7": 0.0000027064321951604903,
+          "H2": 0.0000022602605757550668,
+          "H6": 1.9151809732560705e-11
+        }
+      },
+      {
+        "version": 9,
+        "action": "seal",
+        "verdict": "H4",
+        "p": {
+          "H4": 0.9982154691919074,
+          "H5": 0.0015265934230644137,
+          "H1": 0.00022677266347928687,
+          "H3": 0.00002619800962608996,
+          "H7": 0.0000027064321951604903,
+          "H2": 0.0000022602605757550668,
+          "H6": 1.9151809732560705e-11
+        }
+      }
+    ],
+    "observations": [
+      {
+        "station": "Bannu",
+        "kind": "MISS",
+        "revision": 1,
+        "clock": -80,
+        "network": null
+      },
+      {
+        "station": "Dadu",
+        "kind": "HIT",
+        "revision": 1,
+        "start": -1490,
+        "end": 10,
+        "clock": 0,
+        "network": {
+          "start": -1490,
+          "end": 10
+        }
+      },
+      {
+        "station": "Jhelum",
+        "kind": "HIT",
+        "revision": 1,
+        "start": -140,
+        "end": 1340,
+        "clock": 100,
+        "network": {
+          "start": -240,
+          "end": 1240
+        }
+      },
+      {
+        "station": "Kaghan",
+        "kind": "MISS",
+        "revision": 1,
+        "clock": -10,
+        "network": null
+      },
+      {
+        "station": "Gul",
+        "kind": "HIT",
+        "revision": 2,
+        "start": -1325,
+        "end": 1175,
+        "clock": 50,
+        "network": {
+          "start": -1375,
+          "end": 1125
+        }
+      }
+    ],
+    "statement": "Among the 7 candidate disks considered, Meridian supports H4 (radius 10 km, centre 0 km) with probability 99.8% from 5 clear stations. This ranks a fixed family of simulated disks; it is not a direct measurement of the asteroid's radius.",
+    "independent": {
+      "H1": 0.00022677266347928681,
+      "H2": 0.0000022602605757550753,
+      "H3": 0.000026198009626090038,
+      "H4": 0.9982154691919074,
+      "H5": 0.0015265934230644133,
+      "H6": 1.9151809732560705e-11,
+      "H7": 0.000002706432195160496
+    },
+    "allCloud": "Meridian is inconclusive. 0 station(s) supplied clear readings and the leading candidate H4 holds 22.0%. No radius can be published. This ranks a fixed family of simulated disks; it is not a direct measurement of the asteroid's radius.",
+    "omissions": [
+      {
+        "without": "Bannu",
+        "verdict": "H4",
+        "leader": "H4",
+        "p": 0.998107182040838
+      },
+      {
+        "without": "Dadu",
+        "verdict": "H4",
+        "leader": "H4",
+        "p": 0.9299032583692254
+      },
+      {
+        "without": "Jhelum",
+        "verdict": "H4",
+        "leader": "H4",
+        "p": 0.9859179408820262
+      },
+      {
+        "without": "Kaghan",
+        "verdict": "H4",
+        "leader": "H4",
+        "p": 0.9980858081992677
+      },
+      {
+        "without": "Gul",
+        "verdict": "H4",
+        "leader": "H4",
+        "p": 0.9761688357786957
+      }
+    ]
+  },
+  "largestSearch": {
+    "stations": 18,
+    "disks": 10,
+    "examined": 31179,
+    "ms": 120.886302
+  }
+}

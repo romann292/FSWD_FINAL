@@ -22,11 +22,14 @@ async function run() {
     });
     console.log(name, state.version, state.phase, action.station || "");
   }
-  const journal = await request(path + "/events", users.director);
+  const publication = await request(path + "/export", users.director);
   fs.mkdirSync("exports", { recursive: true });
   fs.writeFileSync(
     "exports/" + name + ".json",
-    JSON.stringify(journal, null, 2),
+    JSON.stringify(publication, null, 2),
   );
 }
-run();
+run().catch((e) => {
+  console.error(e.message);
+  process.exitCode = 1;
+});

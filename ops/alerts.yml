@@ -1,0 +1,24 @@
+groups:
+  - name: umbra
+    rules:
+      - alert: UmbraRedundancyLost
+        expr: count(up{job="umbra"} == 1) < 2 or absent(up{job="umbra"} == 1)
+        for: 15s
+        labels: {severity: warning}
+        annotations:
+          summary: Fewer than two API replicas are reachable
+          evidence: API reachability panel, docker compose ps, replica logs
+          first_response: docker compose up -d east west, then reload the edge
+          recovery: Both replicas report up for 30 seconds and appear in X-Node
+      - alert: UmbraExperienceDegraded
+        expr: |
+          (sum(rate(umbra_http_seconds_count{status=~"5..",route!="probe"}[2m]))
+            / sum(rate(umbra_http_seconds_count{route!="probe"}[2m])) > 0.01)
+          or histogram_quantile(0.95, sum by (le) (rate(umbra_http_seconds_bucket{route="live"}[2m]))) > 0.5
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: More than 1% of requests fail or live reads exceed 500 ms at p95
+          evidence: Failure rate and p95 panels, 5xx log lines, database health
+          first_response: Check db health first, then cache state and lock waits
+          recovery: Both conditions stay below threshold for two minutes

@@ -10,6 +10,8 @@ COPY --from=build /opt/umbra/node_modules node_modules
 COPY --from=build /opt/umbra/dist dist
 COPY --from=build /opt/umbra/public public
 COPY data data
+COPY scripts scripts
+COPY package.json package.json
 ENV HOST=0.0.0.0
 USER node
 EXPOSE 3000

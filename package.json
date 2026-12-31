@@ -1,6 +1,6 @@
 {
   "name": "umbra-observatory",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "build": "tsc && vite build web --outDir ../public --emptyOutDir",
@@ -12,7 +12,14 @@
     "field": "node scripts/field.cjs",
     "replay": "node scripts/replay.cjs",
     "evaluate": "node scripts/evaluate.cjs",
-    "check": "prettier --check src web scripts tests && tsc --noEmit"
+    "check": "prettier --check src web scripts tests && tsc --noEmit",
+    "migrate": "node dist/migrate.js",
+    "test:integration": "node --test tests/integration/*.test.cjs",
+    "test:e2e": "node --test tests/e2e/*.test.cjs",
+    "experiments": "node scripts/experiments.cjs",
+    "debate": "node scripts/debate.cjs",
+    "drill": "node scripts/drill.cjs",
+    "stack": "node scripts/stack.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.16",
@@ -41,6 +48,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.20.8",
+    "playwright": "^1.63.0",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"

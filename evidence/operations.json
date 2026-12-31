@@ -1,0 +1,114 @@
+{
+  "journalRows": 200000,
+  "planWithIndex": [
+    "Sort  (cost=158.70..158.80 rows=40 width=490) (actual time=0.080..0.082 rows=40 loops=1)",
+    "  Sort Key: version",
+    "  Sort Method: quicksort  Memory: 40kB",
+    "  Buffers: shared hit=43",
+    "  ->  Bitmap Heap Scan on decision  (cost=4.73..157.64 rows=40 width=490) (actual time=0.020..0.063 rows=40 loops=1)",
+    "        Recheck Cond: ((campaign)::text = 'bulk-2500'::text)",
+    "        Heap Blocks: exact=40",
+    "        Buffers: shared hit=43",
+    "        ->  Bitmap Index Scan on decision_campaign_key_key  (cost=0.00..4.72 rows=40 width=0) (actual time=0.012..0.012 rows=40 loops=1)",
+    "              Index Cond: ((campaign)::text = 'bulk-2500'::text)",
+    "              Buffers: shared hit=3",
+    "Planning:",
+    "  Buffers: shared hit=66",
+    "Planning Time: 0.173 ms",
+    "Execution Time: 0.102 ms"
+  ],
+  "insert10000RowsWithIndexesMs": 107.3,
+  "planWithoutIndex": [
+    "Gather Merge  (cost=12594.15..12598.35 rows=36 width=490) (actual time=16.227..18.965 rows=42 loops=1)",
+    "  Workers Planned: 2",
+    "  Workers Launched: 2",
+    "  Buffers: shared hit=10572",
+    "  ->  Sort  (cost=11594.13..11594.17 rows=18 width=490) (actual time=12.845..12.847 rows=14 loops=3)",
+    "        Sort Key: version",
+    "        Sort Method: quicksort  Memory: 35kB",
+    "        Buffers: shared hit=10572",
+    "        Worker 0:  Sort Method: quicksort  Memory: 27kB",
+    "        Worker 1:  Sort Method: quicksort  Memory: 28kB",
+    "        ->  Parallel Seq Scan on decision  (cost=0.00..11593.75 rows=18 width=490) (actual time=0.870..12.800 rows=14 loops=3)",
+    "              Filter: ((campaign)::text = 'bulk-2500'::text)",
+    "              Rows Removed by Filter: 69986",
+    "              Buffers: shared hit=10500",
+    "Planning:",
+    "  Buffers: shared hit=4",
+    "Planning Time: 0.061 ms",
+    "Execution Time: 18.984 ms"
+  ],
+  "insert10000RowsWithoutUniqueIndexesMs": 59,
+  "cache": [
+    {
+      "label": "cold",
+      "version": 1,
+      "node": "west",
+      "ms": 11.3
+    },
+    {
+      "label": "warm",
+      "version": 1,
+      "node": "east",
+      "ms": 5.5
+    },
+    {
+      "label": "warm",
+      "version": 1,
+      "node": "west",
+      "ms": 3.68
+    },
+    {
+      "label": "after a committed decision",
+      "version": 2,
+      "node": "west",
+      "ms": 4.56
+    },
+    {
+      "label": "warm",
+      "version": 2,
+      "node": "east",
+      "ms": 3.11
+    }
+  ],
+  "alert": {
+    "name": "UmbraRedundancyLost",
+    "quiet": "2026-12-31T08:25:34.372Z",
+    "replicaStopped": "2026-12-31T08:25:34.376Z",
+    "firing": "2026-12-31T08:25:54.479Z",
+    "replicaRestored": "2026-12-31T08:25:55.400Z",
+    "resolved": "2026-12-31T08:25:59.424Z"
+  },
+  "sampleLog": [
+    {
+      "at": "2026-12-31T08:25:21.812Z",
+      "request": "f6fd1b70-9310-4095-b1d2-a8569622ffb2",
+      "node": "east",
+      "method": "POST",
+      "path": "/api/night/cachetest",
+      "status": 201,
+      "seconds": 0.026800205,
+      "actor": "director",
+      "campaign": "cachetest",
+      "action": "plan",
+      "key": "c0",
+      "version": 1,
+      "replayed": false
+    },
+    {
+      "at": "2026-12-31T08:25:21.841Z",
+      "request": "b8fdd7f9-5b2e-4421-8424-af605248645b",
+      "node": "east",
+      "method": "POST",
+      "path": "/api/night/cachetest",
+      "status": 201,
+      "seconds": 0.007589661,
+      "actor": "director",
+      "campaign": "cachetest",
+      "action": "plan",
+      "key": "c1",
+      "version": 2,
+      "replayed": false
+    }
+  ]
+}

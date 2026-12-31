@@ -104,3 +104,108 @@ progress {
 input[type="checkbox"] {
   accent-color: #f9ba65;
 }
+.field {
+  fill: #111f33;
+}
+.band {
+  fill: #233f54;
+}
+.disk {
+  fill: #8fcfc333;
+  stroke: #7bd8c4;
+  stroke-width: 2;
+}
+.grid {
+  stroke: #526578;
+  stroke-dasharray: 3 5;
+}
+.station {
+  cursor: pointer;
+  outline: none;
+}
+.station .on {
+  fill: #f9ba65;
+}
+.station .off {
+  fill: #fff;
+}
+.station:focus-visible > circle:first-child,
+.station.chosen > circle:first-child {
+  stroke: #fff;
+  stroke-width: 2;
+}
+:focus-visible {
+  outline: 3px solid #f9ba65;
+  outline-offset: 2px;
+}
+h1 {
+  font-size: clamp(3rem, 14vw, 5rem);
+}
+.status {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #091422;
+  padding: 0.5rem 0;
+}
+.past {
+  border: 2px dashed #f9ba65;
+  padding: 0.5rem;
+}
+.preview {
+  border: 1px dashed #7de3d1;
+}
+.note {
+  color: #b8c7d4;
+  font-size: 0.9rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  gap: 0.25rem 1rem;
+}
+.facts dd {
+  margin: 0;
+}
+caption {
+  color: #d6e4ee;
+  caption-side: top;
+}
+.choice {
+  padding: 0.5rem 0;
+}
+.badge-HIT::before {
+  content: "● ";
+}
+.badge-MISS::before {
+  content: "○ ";
+}
+.badge-CLOUD::before {
+  content: "☁ ";
+}
+.badge-PENDING::before {
+  content: "… ";
+}
+@media (max-width: 576px) {
+  button,
+  select,
+  input:not([type="checkbox"]):not([type="radio"]) {
+    min-height: 44px;
+  }
+  nav {
+    gap: 1rem;
+  }
+}
+@media print {
+  .no-print,
+  .status {
+    display: none !important;
+  }
+  body,
+  .publication,
+  caption,
+  .note {
+    background: #fff;
+    color: #000;
+  }
+}

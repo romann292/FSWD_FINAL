@@ -1,61 +1,28 @@
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  createContext,
-  useContext,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Routes, Route, NavLink } from "react-router-dom";
-import { Provider, useSelector, useDispatch } from "react-redux";
-import { configureStore, createSlice } from "@reduxjs/toolkit";
+import {
+  HashRouter,
+  Link,
+  Navigate,
+  NavLink,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import { Provider, useDispatch, useSelector } from "react-redux";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
-const api = async (path, body) => {
-  const r = await fetch("/" + path, {
-    method: body ? "POST" : "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + sessionStorage.token,
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await r.json();
-  if (!r.ok) throw Error(data.message || r.statusText);
-  return data;
-};
-const selection = createSlice({
-  name: "selection",
-  initialState: [],
-  reducers: {
-    toggle: (list, { payload: s }) =>
-      list.includes(s) ? list.filter((i) => i !== s) : [...list, s],
-    set: (_, a) => a.payload,
-  },
-});
-const store = configureStore({ reducer: selection.reducer });
-const Night = createContext(null);
-const pct = (n) => (100 * n).toFixed(1) + "%";
-function useNight(id) {
-  const [night, set] = useState(null),
-    [error, fail] = useState("");
-  const refresh = () =>
-    api("api/night/" + id)
-      .then((s) => {
-        set(s);
-        fail("");
-      })
-      .catch((e) => fail(e.message));
-  useEffect(() => {
-    set(null);
-    refresh();
-    const t = setInterval(refresh, 5000);
-    return () => clearInterval(t);
-  }, [id]);
-  return { night, error, refresh, set };
-}
-function Login({ enter }) {
-  const [name, user] = useState("director"),
+import { api, query } from "./api.js";
+import { actions, place as placeOf, store, workAt } from "./state.js";
+import { useNight, useRemote } from "./hooks.js";
+import { Desk } from "./shared.js";
+import { Planner } from "./Planner.jsx";
+import { Capture } from "./Capture.jsx";
+import { Evidence, Publication } from "./Evidence.jsx";
+function Login({ enter, expired }) {
+  const [name, user] = useState(sessionStorage.last || "director"),
     [password, pass] = useState(""),
     [error, msg] = useState("");
   async function login(e) {
@@ -71,9 +38,14 @@ function Login({ enter }) {
   }
   return (
     <main className="container auth">
-      <small>OBSERVATION NETWORK / 01</small>
+      <small>OBSERVATION NETWORK</small>
       <h1>Umbra</h1>
-      <p>One star. Twelve telescopes. A moving shadow.</p>
+      {expired && (
+        <p role="status">
+          Your session expired. The campaign is unaffected and your unsent work
+          is kept. Sign in to return to where you were.
+        </p>
+      )}
       <form onSubmit={login}>
         <label>
           Console
@@ -88,471 +60,80 @@ function Login({ enter }) {
           <input
             required
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => pass(e.target.value)}
           />
         </label>
         <button>Sign in</button>
-        <p role="alert">{error}</p>
+        {error && <p role="alert">{error}</p>}
       </form>
     </main>
   );
 }
-function SkyMap({ world, ids, h }) {
-  const [time, move] = useState(0);
-  return (
-    <>
-      <label>
-        Network time {time} ms{" "}
-        <input
-          type="range"
-          min="-4000"
-          max="4000"
-          step="10"
-          value={time}
-          onChange={(e) => move(+e.target.value)}
-        />
-      </label>
-      <svg
-        viewBox="0 0 660 390"
-        aria-label="Station transect and candidate shadow"
-        role="img"
-      >
-        <rect width="660" height="390" rx="10" fill="#111f33" />
-        <rect
-          x="10"
-          width="640"
-          y={195 - (h.centre + h.radius) * 9}
-          height={18 * h.radius}
-          fill="#233f54"
-        />
-        {[-15, -10, -5, 0, 5, 10, 15].map((n) => (
-          <g key={n}>
-            <path
-              d={"M35 " + (195 - 9 * n) + "h605"}
-              stroke="#526578"
-              strokeDasharray="3,5"
-            />
-            <text x={4} y={199 - 9 * n}>
-              {n}
-            </text>
-          </g>
-        ))}
-        <circle
-          cx={330 + (9 * world.speed * time) / 1000}
-          cy={195 - 9 * h.centre}
-          r={9 * h.radius}
-          fill="#8fcfc31a"
-          stroke="#7bd8c4"
-        />
-        {world.stations.map((s) => (
-          <g
-            key={s.id}
-            transform={
-              "translate(" + (330 + 9 * s.x) + "," + (195 - 9 * s.y) + ")"
-            }
-          >
-            <circle
-              r={ids.includes(s.id) ? 6 : 4}
-              fill={ids.includes(s.id) ? "#f9ba65" : "white"}
-            />
-            <text
-              x={s.x < 0 ? -10 : 10}
-              textAnchor={s.x < 0 ? "end" : "start"}
-              y={4}
-            >
-              {s.id}
-            </text>
-          </g>
-        ))}
-        <text x={18} y={376}>
-          y (km) / {h.id} at t = {time} ms
-        </text>
-        <text x={490} y={376}>
-          travel along +x →
-        </text>
-      </svg>
-    </>
-  );
-}
-function Planner() {
-  const { world, night, command, role, run } = useContext(Night);
-  const ids = useSelector((x) => x),
+function Campaign({ role, logout }) {
+  const { id } = useParams(),
+    [params] = useSearchParams(),
+    go = useNavigate(),
     dispatch = useDispatch();
-  const [which, pick] = useState(0),
-    [result, show] = useState(null),
-    [excluded, omit] = useState([]);
-  const [comparison, compare] = useState(null);
-  const cost = useMemo(
-    () =>
-      world.stations
-        .filter((s) => ids.includes(s.id))
-        .reduce((v, s) => v + s.cost, 0),
-    [world, ids],
+  const at = params.get("at") ?? undefined,
+    past = at !== undefined;
+  const place = placeOf(role, id);
+  const { command } = useSelector(workAt(place));
+  const { night, error, refresh } = useNight(id, at);
+  // Reload the catalogue once the first decision binds it to the campaign.
+  const bound = night ? night.catalogueId + night.modelId : "";
+  const sky = useRemote(
+    night ? "api/sky?" + query({ campaign: id, v: bound }) : null,
   );
-  const choose = (sites) => dispatch(selection.actions.set(sites));
-  return (
-    <div className="row g-4">
-      <section className="col-lg-7">
-        <h2>Shadow track</h2>
-        <div>
-          {world.hypotheses.map((h, i) => (
-            <button
-              key={h.id}
-              aria-pressed={i === which}
-              onClick={() => pick(i)}
-            >
-              {h.id}
-            </button>
-          ))}
-        </div>
-        <SkyMap world={world} ids={ids} h={world.hypotheses[which]} />
-        <p>
-          Amber stations are selected. The band shows the path of the candidate
-          disk.
-        </p>
-        <div className="panel">
-          <h3>
-            {ids.length} / {world.limit} stations · {cost} / {world.budget}{" "}
-            credits
-          </h3>
-          <button
-            onClick={() =>
-              run(async () => {
-                const r = await api("api/search?exclude=" + excluded.join(","));
-                choose(r.sites);
-                show(r);
-              })
-            }
-          >
-            Optimise
-          </button>
-          <button
-            onClick={() =>
-              run(async () =>
-                show(await api("api/score?sites=" + ids.join(","))),
-              )
-            }
-          >
-            Score
-          </button>
-          <button onClick={() => choose(night.sites)}>Use saved</button>
-          {[0, 1].map((n) => (
-            <button
-              key={n}
-              onClick={() =>
-                run(async () =>
-                  compare(
-                    await api(
-                      "api/compare?extra=" +
-                        n +
-                        "&exclude=" +
-                        excluded.join(","),
-                    ),
-                  ),
-                )
-              }
-            >
-              Compare at {world.budget + n} credits
-            </button>
-          ))}
-          {comparison && (
-            <div>
-              <b>Budget {comparison.budget}</b>
-              {["optimum", "greedy"].map((k) => (
-                <p key={k}>
-                  {k} · {comparison[k].sites.join(", ")} ·{" "}
-                  {comparison[k].score.toFixed(6)}
-                </p>
-              ))}
-            </div>
-          )}
-          {role === "director" && night.phase === "Draft" && (
-            <>
-              <button onClick={() => command({ action: "plan", sites: ids })}>
-                Save plan
-              </button>
-              <button
-                disabled={!night.sites.length}
-                onClick={() => command({ action: "lock" })}
-              >
-                Lock saved plan
-              </button>
-            </>
-          )}
-          {result && (
-            <>
-              <p>
-                {result.sites.join(" · ")} / {result.score.toFixed(6)}
-              </p>
-              <details>
-                <summary>Pair contributions</summary>
-                {result.pairs.map((p) => (
-                  <div key={p.left + p.right}>
-                    {p.left} / {p.right} · {p.gain.toFixed(5)} ·{" "}
-                    {p.sites.join(", ")}
-                  </div>
-                ))}
-              </details>
-            </>
-          )}
-        </div>
-      </section>
-      <section className="col-lg-5">
-        <h2>Station selection</h2>
-        <p>Exclude a station to rerun the search without it.</p>
-        <div className="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Use</th>
-                <th>Site</th>
-                <th>Zone</th>
-                <th>Cost</th>
-                <th>Clear</th>
-                <th>Exclude</th>
-              </tr>
-            </thead>
-            <tbody>
-              {world.stations.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    <input
-                      aria-label={"Select " + s.id}
-                      type="checkbox"
-                      checked={ids.includes(s.id)}
-                      onChange={() => dispatch(selection.actions.toggle(s.id))}
-                    />
-                  </td>
-                  <td>{s.id}</td>
-                  <td>{s.zone}</td>
-                  <td>{s.cost}</td>
-                  <td>{pct(s.p)}</td>
-                  <td>
-                    <input
-                      aria-label={"Exclude " + s.id}
-                      type="checkbox"
-                      checked={excluded.includes(s.id)}
-                      onChange={() =>
-                        omit(
-                          excluded.includes(s.id)
-                            ? excluded.filter((x) => x !== s.id)
-                            : [...excluded, s.id],
-                        )
-                      }
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p>
-          {world.model.version} · Brier {world.model.brier.toFixed(4)}
-        </p>
-      </section>
-    </div>
-  );
-}
-function Capture() {
-  const { night, role, command, world } = useContext(Night);
-  const [site, pick] = useState(""),
-    [kind, select] = useState("MISS");
-  const current = night.sites.includes(site) ? site : night.sites[0];
-  const rev =
-    (night.reports.find((r) => r.station === current)?.revision || 0) + 1;
-  function submit(e) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    command({
-      action: "report",
-      station: current,
-      kind,
-      revision: rev,
-      ...(kind === "HIT"
-        ? { start: +form.get("start"), end: +form.get("end") }
-        : {}),
-    });
-  }
-  return (
-    <>
-      <h2>Observation console</h2>
-      {night.phase === "Live" && role === "observer" && (
-        <form className="panel" onSubmit={submit}>
-          <label>
-            Station
-            <select value={current} onChange={(e) => pick(e.target.value)}>
-              {night.sites.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Signal
-            <select value={kind} onChange={(e) => select(e.target.value)}>
-              {["HIT", "MISS", "CLOUD"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          {kind === "HIT" &&
-            ["start", "end"].map((x) => (
-              <label key={x}>
-                {x} (local ms)
-                <input
-                  name={x}
-                  required
-                  type="number"
-                  min="-60000"
-                  max="60000"
-                />
-              </label>
-            ))}
-          <button>Submit revision {rev}</button>
-        </form>
-      )}
-      {night.sites.map((s) => {
-        const r = night.reports.find((x) => x.station === s);
-        return (
-          <p key={s}>
-            {s} / clock {world.stations.find((x) => x.id === s).clock} ms /{" "}
-            {r ? r.kind + " v" + r.revision : "Pending"} {r?.start} {r?.end}
-          </p>
-        );
-      })}
-      {role === "director" && night.phase === "Live" && (
-        <button onClick={() => command({ action: "seal" })}>
-          Seal campaign
-        </button>
-      )}
-    </>
-  );
-}
-function Evidence() {
-  const { night, id, run } = useContext(Night);
-  const [past, show] = useState(null),
-    [events, list] = useState([]);
-  useEffect(() => {
-    run(async () => list(await api("api/night/" + id + "/events")));
-  }, [id, night.version]);
-  const s = past || night;
-  const [omit, select] = useState(""),
-    [review, showReview] = useState(null);
-  useEffect(() => {
-    run(async () =>
-      showReview(
-        await api(
-          "api/night/" +
-            id +
-            "/review?at=" +
-            s.version +
-            "&omit=" +
-            encodeURIComponent(omit),
-        ),
-      ),
-    );
-  }, [id, s.version, omit]);
-  return (
-    <div className="row">
-      <section className="col-md-7">
-        <h2>Evidence at v{s.version}</h2>
-        <label>
-          Evidence set
-          <select value={omit} onChange={(e) => select(e.target.value)}>
-            <option value="">All readings</option>
-            {s.reports.map((r) => (
-              <option key={r.station} value={r.station}>
-                Without {r.station}
-              </option>
-            ))}
-          </select>
-        </label>
-        {review && (
-          <p>
-            {omit ? "Preview" : "Assessment"} · {review.verdict} ·{" "}
-            {review.clear} clear
-          </p>
-        )}
-        {(review?.ranking || s.posterior).map((h) => (
-          <details key={h.id}>
-            <summary>
-              {h.id} · {pct(h.p)} · centre {h.centre} km · radius {h.radius} km
-            </summary>
-            <progress value={h.p} max="1" />
-            {h.factors.map((f) => (
-              <p key={f.station}>
-                {f.station} · {f.likelihood.toPrecision(4)}
-              </p>
-            ))}
-          </details>
-        ))}
-      </section>
-      <section className="col-md-5">
-        <h2>Decision history</h2>
-        <button onClick={() => show(null)}>Live</button>
-        <a
-          download={id + ".json"}
-          href={
-            "data:application/json;charset=utf-8," +
-            encodeURIComponent(JSON.stringify(events, null, 2))
-          }
-        >
-          Export journal
-        </a>
-        {events.map((e) => (
-          <div key={e.seq}>
-            <button
-              onClick={() =>
-                run(async () =>
-                  show(await api("api/night/" + id + "?at=" + e.version)),
-                )
-              }
-            >
-              v{e.version}
-            </button>
-            {e.actor} / {e.command.action} {e.command.station}
-          </div>
-        ))}
-      </section>
-    </div>
-  );
-}
-function Desk({ role, logout }) {
-  const [id, change] = useState(localStorage.campaign || "eclipse"),
-    [world, set] = useState(null),
-    [msg, tell] = useState("");
-  const { night, error, refresh, set: update } = useNight(id);
-  async function run(fn) {
+  const [msg, tell] = useState(null),
+    [sending, wait] = useState(false);
+  useEffect(() => tell(null), [id]);
+  const run = useCallback(async (fn) => {
     try {
-      tell("");
+      tell(null);
       await fn();
     } catch (e) {
-      tell(e.message);
+      tell({ bad: true, text: e.message });
+    }
+  }, []);
+  async function transmit(c) {
+    wait(true);
+    tell(null);
+    // Stored before sending: a lost reply can be retried with the same key.
+    dispatch(actions.command({ at: place, command: c }));
+    try {
+      const s = await api("api/night/" + id, c);
+      dispatch(actions.command({ at: place, command: null }));
+      tell({
+        text: `Accepted: ${c.action} ${c.station || ""} is version ${s.version}.`,
+      });
+      await refresh();
+      return true;
+    } catch (e) {
+      if (e.kind === "rejected") {
+        dispatch(actions.command({ at: place, command: null }));
+        tell({ bad: true, text: "Rejected: " + e.message });
+        await refresh();
+      }
+      return false;
+    } finally {
+      wait(false);
     }
   }
-  useEffect(() => {
-    run(async () => set(await api("api/sky")));
-  }, []);
-  const command = (body) =>
-    run(async () =>
-      update(
-        await api("api/night/" + id, {
-          ...body,
-          key: crypto.randomUUID(),
-          version: night.version,
-        }),
-      ),
-    );
+  const send = (body) =>
+    transmit({ ...body, key: crypto.randomUUID(), version: night.version });
+  const world = sky.data;
+  const tail = past ? "?at=" + at : "";
   return (
-    <main className="container py-4">
-      <header>
+    <main className="container py-3">
+      <header className="no-print">
         <b>UMBRA / {role}</b>
         <form
+          key={id}
           onSubmit={(e) => {
             e.preventDefault();
-            localStorage.campaign = e.target.campaign.value;
-            change(localStorage.campaign);
-            store.dispatch(selection.actions.set([]));
+            go("/c/" + e.target.campaign.value + "/plan");
           }}
         >
           <input
@@ -560,58 +141,137 @@ function Desk({ role, logout }) {
             name="campaign"
             defaultValue={id}
             pattern="[a-z0-9\-]{1,40}"
+            title="1 to 40 lowercase letters, digits or hyphens"
             required
           />
           <button>Open</button>
         </form>
         <button onClick={logout}>Sign out</button>
       </header>
-      <nav>
+      <nav className="no-print" aria-label="Campaign">
         {[
-          ["/", "Plan"],
-          ["/capture", "Observe"],
-          ["/evidence", "Reconstruct"],
-        ].map(([path, title]) => (
-          <NavLink key={path} to={path}>
-            {title}
+          ["plan", "Plan"],
+          ["observe", "Observe"],
+          ["evidence", "Reconstruct"],
+          ["publication", "Publish"],
+        ].map(([p, t]) => (
+          <NavLink key={p} to={`/c/${id}/${p}${tail}`}>
+            {t}
           </NavLink>
         ))}
       </nav>
-      {(msg || error) && (
+      <p className={"status" + (past ? " past" : "")} data-testid="status">
+        <b>{id}</b> / {past ? "HISTORICAL VIEW" : "LIVE"} /{" "}
+        {night ? `${night.phase} / v${night.version}` : "loading"}{" "}
+        {past && <Link to={`/c/${id}/evidence`}>Return to live</Link>}
+      </p>
+      {command && (
+        <div className="panel preview" role="status" data-testid="pending">
+          {sending ? "Sending" : "Unconfirmed"}: {command.action}{" "}
+          {command.station} {command.kind} {command.start} {command.end} (based
+          on v{command.version}).
+          {!sending && (
+            <>
+              {" "}
+              The server may already have accepted it. Retrying is safe because
+              the same command key is used.{" "}
+              <button onClick={() => transmit(command)}>
+                Retry same command
+              </button>
+              <button
+                onClick={() =>
+                  dispatch(actions.command({ at: place, command: null }))
+                }
+              >
+                Stop tracking
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {msg && <p role={msg.bad ? "alert" : "status"}>{msg.text}</p>}
+      {(error || sky.error) && (
         <p role="alert">
-          {msg || error} <button onClick={refresh}>Refresh</button>
+          {error || sky.error}
+          {night && ". Showing the last version received."}{" "}
+          <button onClick={refresh}>Refresh</button>
         </p>
       )}
       {world && night ? (
-        <Night.Provider value={{ world, night, role, id, run, command }}>
-          <p>
-            {id} / {night.phase} / v{night.version} ·{" "}
-            {night.sites.join(", ") || "No saved sites"}
-          </p>
+        <Desk.Provider
+          value={{
+            world,
+            night,
+            role,
+            id,
+            place,
+            past,
+            run,
+            send,
+            busy: sending || !!command,
+          }}
+        >
           <Routes key={id}>
-            <Route path="/" element={<Planner />} />
-            <Route path="/capture" element={<Capture />} />
-            <Route path="/evidence" element={<Evidence />} />
+            <Route path="plan" element={<Planner />} />
+            <Route path="observe" element={<Capture />} />
+            <Route path="evidence" element={<Evidence />} />
+            <Route path="publication" element={<Publication />} />
+            <Route path="*" element={<Navigate to="plan" replace />} />
           </Routes>
-        </Night.Provider>
+        </Desk.Provider>
       ) : (
-        <p>Reading the sky…</p>
+        !error && !sky.error && <p role="status">Reading the sky…</p>
       )}
     </main>
   );
 }
 function App() {
-  const [role, enter] = useState(sessionStorage.role);
-  return role ? (
-    <Desk
-      role={role}
-      logout={() => {
-        sessionStorage.clear();
-        enter("");
-      }}
-    />
-  ) : (
-    <Login enter={enter} />
+  const [role, enter] = useState(sessionStorage.role || ""),
+    [expired, expire] = useState(false),
+    dispatch = useDispatch();
+  useEffect(() => {
+    const end = () => {
+      sessionStorage.last = sessionStorage.role || "";
+      delete sessionStorage.token;
+      delete sessionStorage.role;
+      expire(true);
+      enter("");
+    };
+    window.addEventListener("umbra-expired", end);
+    return () => window.removeEventListener("umbra-expired", end);
+  }, []);
+  const home = useMemo(() => {
+    const start = { director: "plan", observer: "observe" }[role];
+    return `/c/eclipse/${start || "evidence"}`;
+  }, [role]);
+  // The address is untouched while signed out, so the destination survives.
+  if (!role)
+    return (
+      <Login
+        expired={expired}
+        enter={(r) => {
+          expire(false);
+          enter(r);
+        }}
+      />
+    );
+  return (
+    <Routes>
+      <Route
+        path="/c/:id/*"
+        element={
+          <Campaign
+            role={role}
+            logout={() => {
+              dispatch(actions.clear(role));
+              sessionStorage.clear();
+              enter("");
+            }}
+          />
+        }
+      />
+      <Route path="*" element={<Navigate to={home} replace />} />
+    </Routes>
   );
 }
 createRoot(document.getElementById("root")).render(
