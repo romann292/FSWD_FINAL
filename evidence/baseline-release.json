@@ -1,0 +1,11 @@
+{
+  "tangent, d = R": "MISS",
+  "MISS when the first contact is 0 ms": "out 0.980000",
+  "HIT at 100..1100 local, clock +100": "exact 0.980000",
+  "HIT one minute late": "a 0.596433",
+  "best network": "Bannu Chitral Dadu Jhelum Kaghan",
+  "Astore forecast": "0.928701",
+  "equal contacts": "refused: The last contact must be strictly later than the first",
+  "first report as revision 7": "refused: Gul expects revision 1",
+  "seal with one of two reports": "refused: Still pending: Dadu"
+}

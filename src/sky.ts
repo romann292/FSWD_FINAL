@@ -126,7 +126,16 @@ export const digest = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 
 export const model: Model = read("model");
-export const sky: Sky = validate(read("sky"));
+function admit(): Sky {
+  try {
+    return validate(read("sky"));
+  } catch (e) {
+    // Stop before serving anything, with the reason and no stack trace.
+    console.error((e as Error).message);
+    process.exit(1);
+  }
+}
+export const sky: Sky = admit();
 
 export function forecast(s: Station, m: Model = model) {
   if (![s.cloud, s.humidity, s.wind].every(finite))

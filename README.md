@@ -67,6 +67,8 @@ The workflow runs on GitHub Actions. Use a private repository with package publi
 
 Keep the .github directory when importing the project. Never commit a local .env, tokens, database files or exported private data. Use the exam paper for submission rules.
 
+See docs/operations-guide.md, docs/engineering-record.md and docs/release-record.md.
+
 ## Release 2.0.0 additions
 
     npm test                     unit and scientific tests

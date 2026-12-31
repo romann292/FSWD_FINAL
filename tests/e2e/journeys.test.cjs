@@ -136,6 +136,11 @@ test("previews commit nothing and the map works from the keyboard", async () => 
   const page = await open("director", "preview/plan");
   await page.getByRole("button", { name: "Optimise", exact: true }).click();
   await page.getByText("996 feasible plans examined").waitFor();
+  await page.getByLabel("Select Haro").check();
+  await page
+    .getByTestId("manual")
+    .getByText("Added in my selection: Haro")
+    .waitFor();
   await page.getByRole("button", { name: "Copy into my selection" }).click();
   const station = page.getByRole("button", { name: /^Dadu, selected/ });
   await station.focus();

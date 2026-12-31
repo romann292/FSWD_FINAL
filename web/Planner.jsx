@@ -141,6 +141,7 @@ export function Planner() {
               extra,
               exclude: excluded.join(","),
               model: constant ? "constant" : undefined,
+              sites: night.sites.join(","),
             }),
         ),
       ),
@@ -308,14 +309,17 @@ export function Planner() {
                     ["Recommended", preview.optimum],
                     ["Best forecast first", preview.greedy],
                     ["Forecast above 70%", preview.threshold],
-                  ].map(([n, p]) => (
-                    <tr key={n}>
-                      <td>{n}</td>
-                      <td>{p.note || names(p.sites)}</td>
-                      <td>{p.cost}</td>
-                      <td>{p.score.toFixed(6)}</td>
-                    </tr>
-                  ))}
+                    ["Saved plan, this model", preview.manual],
+                  ]
+                    .filter(([, p]) => p)
+                    .map(([n, p]) => (
+                      <tr key={n}>
+                        <td>{n}</td>
+                        <td>{p.note || names(p.sites)}</td>
+                        <td>{p.cost}</td>
+                        <td>{p.score.toFixed(6)}</td>
+                      </tr>
+                    ))}
                 </tbody>
               </table>
               <Delta
@@ -324,6 +328,17 @@ export function Planner() {
                 a="original"
                 b="recommendation"
               />
+              {scored.data && !constant && (
+                <div data-testid="manual">
+                  <h4 className="h6">My selection against recommendation</h4>
+                  <Delta
+                    from={preview.optimum}
+                    to={scored.data}
+                    a="recommendation"
+                    b="my selection"
+                  />
+                </div>
+              )}
               <details>
                 <summary>Pair contributions</summary>
                 {preview.optimum.pairs.map((p) => (

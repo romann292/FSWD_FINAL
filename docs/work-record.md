@@ -12,10 +12,8 @@ Complete the owner, commit and pull request columns from your own repository.
 
 ## Assistance from AI
 
-Claude (Anthropic) analysed the starter, wrote the changed code, tests and
-report draft, and ran the checks recorded in evidence. Items to verify and
-explain personally: the clock sign, the shared-zone rule, the lock order, the
-cache key and the replay rule.
+Claude (Anthropic) wrote most of the changed code, the tests and the report
+draft. See engineering-record.md for what was checked and how.
 
 ## Self-review
 

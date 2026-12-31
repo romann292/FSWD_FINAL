@@ -1,0 +1,11 @@
+{
+  "tangent, d = R": "HIT",
+  "MISS when the first contact is 0 ms": "in 0.500000",
+  "HIT at 100..1100 local, clock +100": "exact 0.947441",
+  "HIT one minute late": "a NaN",
+  "best network": "Bannu Chitral Dadu Gul Kaghan",
+  "Astore forecast": "0.919849",
+  "equal contacts": "accepted, Live",
+  "first report as revision 7": "accepted, Live",
+  "seal with one of two reports": "accepted, Sealed"
+}
